@@ -9,12 +9,12 @@ import (
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 
+	"template-go/db/redis"
 	"template-go/library/ginx"
-	"template-go/library/jwt"
 	"template-go/logs"
 	"template-go/model"
 	"template-go/utils/constant"
-	"template-go/utils/x/timex"
+	"template-go/utils/tool/jsoniter"
 )
 
 const (
@@ -39,15 +39,19 @@ func Handshake(c *gin.Context) {
 		return
 	}
 
-	jt, err := jwt.New("", timex.Month)
+	data, err := redis.Get(c, constant.RedisKey(constant.LoginToken, token))
 	if err != nil {
-		ginx.ResponseServerError(c, err)
+		ginx.ResponseError(c, constant.CodeUnauthorized)
 		return
 	}
 
-	claims, err := jt.ParseToken(token)
-	if err != nil {
-		ginx.ResponseServerError(c, err)
+	user := &model.User{}
+	if err = jsoniter.UnmarshalFromString(data, user); err != nil {
+		ginx.ResponseError(c, constant.CodeUnauthorized)
+		return
+	}
+	if user.ID == 0 || user.Status != 0 {
+		ginx.ResponseError(c, constant.CodeUnauthorized)
 		return
 	}
 
@@ -58,13 +62,13 @@ func Handshake(c *gin.Context) {
 		return
 	}
 
-	user := constant.SimpleUser{
-		ID: claims.UserID,
+	simple := constant.SimpleUser{
+		ID: user.ID,
 	}
 
 	client := &Client{
 		conn: conn,
-		user: &user,
+		user: &simple,
 		send: make(chan []byte, SendChannel),
 		done: make(chan struct{}),
 	}

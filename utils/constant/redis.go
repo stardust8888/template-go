@@ -19,6 +19,8 @@ const (
 	RedisChatLatestMessage = "ChatLatestMessage"
 	//List
 	RedisChatMessageQueue = "ChatMessageQueue"
+	//LoginToken
+	LoginToken = "LoginToken"
 )
 
 func RedisKey(key string, args ...any) string {

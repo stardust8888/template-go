@@ -9,6 +9,7 @@ import (
 	_ "github.com/spf13/viper/remote"
 
 	"template-go/library/httpclient/kms"
+	"template-go/library/security"
 )
 
 var (
@@ -45,22 +46,22 @@ func InitConfig() error {
 	}
 
 	kms.InitClient()
-	config.Mysql.Password, err = kms.GetClient().Decrypt(context.Background(), config.Mysql.Password)
+	config.Mysql.Password, err = kms.GetClient().Decrypt(context.Background(), config.Mysql.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析mysql密码文件失败:%v", err))
 		return err
 	}
-	config.MysqlAdmin.Password, err = kms.GetClient().Decrypt(context.Background(), config.MysqlAdmin.Password)
+	config.MysqlAdmin.Password, err = kms.GetClient().Decrypt(context.Background(), config.MysqlAdmin.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析mysql-admin密码文件失败:%v", err))
 		return err
 	}
-	config.Redis.Password, err = kms.GetClient().Decrypt(context.Background(), config.Redis.Password)
+	config.Redis.Password, err = kms.GetClient().Decrypt(context.Background(), config.Redis.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析redis密码文件失败:%v", err))
 		return err
 	}
-	config.MinIO.Password, err = kms.GetClient().Decrypt(context.Background(), config.MinIO.Password)
+	config.MinIO.Password, err = kms.GetClient().Decrypt(context.Background(), config.MinIO.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析minio密码文件失败:%v", err))
 		return err

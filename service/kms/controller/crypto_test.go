@@ -4,11 +4,12 @@ import (
 	"fmt"
 	"testing"
 
+	"template-go/library/security"
 	"template-go/utils"
 )
 
 func TestEncrypt(t *testing.T) {
-	key, err := cryptKey()
+	key, err := cryptKey(security.PurposeKMSConfig)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,7 +22,7 @@ func TestEncrypt(t *testing.T) {
 }
 
 func TestDecrypt(t *testing.T) {
-	key, err := cryptKey()
+	key, err := cryptKey(security.PurposeKMSConfig)
 	if err != nil {
 		t.Fatal(err)
 	}

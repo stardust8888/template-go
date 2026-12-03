@@ -55,7 +55,12 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	jt, err := jwt.New("", timex.Day)
+	key, err := security.DeriveKey(security.PurposeKMSAdminLogin)
+	if err != nil {
+		ginx.ResponseServerError(c, err)
+		return
+	}
+	jt, err := jwt.New(string(key), timex.Day)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -101,7 +106,7 @@ func Login(c *gin.Context) {
 // 按 id 逐条写入，已存在的不覆盖，避免正在使用的密钥被替换导致旧数据无法解密。
 func Generate(c *gin.Context) {
 	ctx := c.Request.Context()
-	key, err := security.DeriveKey(security.PurposeKMSCrypt)
+	key, err := security.DeriveKey(security.PurposeKMSConfig)
 	if err != nil {
 		logs.Error(ctx, "加载密钥失败", zap.Error(err))
 		ginx.ResponseServerError(c, err)

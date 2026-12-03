@@ -4,12 +4,14 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"template-go/db/mysql"
+	"template-go/db/redis"
 	"template-go/library/ginx"
 	"template-go/library/httpclient/wxapi"
-	"template-go/library/jwt"
+	"template-go/library/security"
 	"template-go/model"
 	"template-go/utils"
 	"template-go/utils/constant"
+	"template-go/utils/tool/jsoniter"
 	"template-go/utils/x/timex"
 )
 
@@ -134,16 +136,25 @@ func FastLogin(c *gin.Context) {
 		return
 	}
 
-	jt, err := jwt.New("", timex.Month)
+	key, err := security.DeriveKey(security.PurposeKMSUserLogin)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
 	}
-	simple := constant.SimpleUser{
-		ID:       user.ID,
-		WxOpenID: wxResp.OpenID,
+
+	token, err := utils.AESGCMEncryptHex([]byte(req.Code), key)
+	if err != nil {
+		ginx.ResponseServerError(c, err)
+		return
 	}
-	token, err := jt.GenerateToken(simple)
+
+	expireAt := timex.GetBeijingTime().Add(timex.Month)
+	userInfo, err := jsoniter.MarshalToString(user)
+	if err != nil {
+		ginx.ResponseServerError(c, err)
+		return
+	}
+	err = redis.Set(ctx, constant.RedisKey(constant.LoginToken, token), userInfo, timex.Month)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -151,7 +162,7 @@ func FastLogin(c *gin.Context) {
 
 	resp = &LoginResp{
 		Token:     token,
-		ExpiresAt: timex.GetBeijingTime().Add(timex.Month),
+		ExpiresAt: expireAt,
 		User:      &user,
 	}
 

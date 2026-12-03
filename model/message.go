@@ -1,10 +1,11 @@
 package model
 
 import (
+	"context"
+
 	"go.uber.org/zap"
 
 	"template-go/db/redis"
-	"template-go/library/ginx"
 	"template-go/library/snowflake"
 	"template-go/logs"
 	"template-go/utils/constant"
@@ -57,7 +58,7 @@ func NewTipMessage(code int) *Message {
 func (m *Message) Marshal() []byte {
 	b, err := jsoniter.Marshal(m)
 	if err != nil {
-		logs.Error(ginx.Context, "Message Marshal error:", zap.Error(err))
+		logs.Error(context.Background(), "Message Marshal error:", zap.Error(err))
 	}
 	return b
 }
@@ -75,9 +76,9 @@ func (m *Message) SetChatID() {
 }
 
 func (m *Message) SetSeqID(chatID string) error {
-	seqID, err := redis.Incr(ginx.Context, constant.RedisKey(constant.RedisChatSeqID, chatID))
+	seqID, err := redis.Incr(context.Background(), constant.RedisKey(constant.RedisChatSeqID, chatID))
 	if err != nil {
-		logs.Error(ginx.Context, "SetSeqID error:", zap.Error(err))
+		logs.Error(context.Background(), "SetSeqID error:", zap.Error(err))
 		return err
 	}
 	m.SeqID = seqID

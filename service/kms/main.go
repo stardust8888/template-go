@@ -7,13 +7,13 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"template-go/conf"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	_ "go.uber.org/automaxprocs"
 	"go.uber.org/zap"
 
+	"template-go/conf"
 	"template-go/library/security"
 	"template-go/logs"
 	"template-go/service/kms/router"

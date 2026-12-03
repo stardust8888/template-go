@@ -32,9 +32,11 @@ const (
 	keyFileDir  = "conf"
 	keyFileName = ".kms_master_key"
 
-	// PurposeKMSCrypt KMS 加解密用途标签。
+	// PurposeKMSConfig KMS 加解密用途标签。
 	// 这是密文格式的一部分：改动它会导致历史密文全部无法解密，必须保持稳定。
-	PurposeKMSCrypt = "config-crypt"
+	PurposeKMSConfig     = "config-crypt"
+	PurposeKMSUserLogin  = "user-login-crypt"
+	PurposeKMSAdminLogin = "admin-login-crypt"
 )
 
 var (

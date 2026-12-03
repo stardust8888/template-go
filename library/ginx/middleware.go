@@ -9,10 +9,13 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
+	"template-go/db/redis"
 	"template-go/library/jwt"
 	"template-go/library/snowflake"
 	"template-go/logs"
+	"template-go/model"
 	"template-go/utils/constant"
+	"template-go/utils/tool/jsoniter"
 	"template-go/utils/x/timex"
 )
 
@@ -99,7 +102,6 @@ func LoggerMiddleware() gin.HandlerFunc {
 	}
 }
 
-// AuthMiddleware 简单认证中间件示例
 func AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token := c.GetHeader(constant.HeaderAuthorization)
@@ -112,28 +114,28 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		jt, err := jwt.New("", timex.Month)
+		data, err := redis.Get(c, constant.RedisKey(constant.LoginToken, token))
 		if err != nil {
 			ResponseError(c, constant.CodeUnauthorized)
 			c.Abort()
 			return
 		}
 
-		claims, err := jt.ParseToken(token)
-		if err != nil {
+		user := &model.User{}
+		if err = jsoniter.UnmarshalFromString(data, user); err != nil {
 			ResponseError(c, constant.CodeUnauthorized)
 			c.Abort()
 			return
 		}
-		if claims.UserID == 0 || claims.IsAdmin > 0 {
+		if user.ID == 0 || user.Status != 0 {
 			ResponseError(c, constant.CodeUnauthorized)
 			c.Abort()
 			return
 		}
 
 		// 将用户信息存储到上下文中
-		SetUserID(c, claims.UserID)
-		SetWxOpenID(c, claims.WxOpenID)
+		SetUserID(c, user.ID)
+		SetWxOpenID(c, user.WxOpenID)
 
 		c.Next()
 	}
