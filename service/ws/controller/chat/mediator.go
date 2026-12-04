@@ -10,7 +10,6 @@ import (
 
 	"template-go/db/mysql"
 	"template-go/db/redis"
-	"template-go/library/ginx"
 	"template-go/library/snowflake"
 	"template-go/library/timewheel"
 	"template-go/logs"
@@ -119,11 +118,11 @@ func (m *Mediator) Run() {
 			_ = client.conn.Close()
 			atomic.AddInt64(&m.connect, -1)
 		case message := <-m.broadcast:
-			logs.Debug(ginx.Context, "Broadcast:", zap.String("msg", string(message)))
+			logs.Debug(context.Background(), "Broadcast:", zap.String("msg", string(message)))
 			msg := &model.Message{}
 			err := msg.Unmarshal(message)
 			if err != nil {
-				logs.Error(ginx.Context, "message.Unmarshal error:", zap.Error(err))
+				logs.Error(context.Background(), "message.Unmarshal error:", zap.Error(err))
 				continue
 			}
 			if msg.ContentType == model.ContentTypeReadMessage {
@@ -137,7 +136,7 @@ func (m *Mediator) Run() {
 			case model.MessageTypeSingle:
 				usersID = []int{msg.ReceiverID, msg.SenderID}
 			case model.MessageTypeGroup:
-				usersIDStr, _ := redis.SMembers(ginx.Context, constant.RedisKey(constant.RedisChatUserID, msg.ChatID))
+				usersIDStr, _ := redis.SMembers(context.Background(), constant.RedisKey(constant.RedisChatUserID, msg.ChatID))
 				for i := range usersIDStr {
 					usersIDInt, _ := strconv.Atoi(usersIDStr[i])
 					usersID = append(usersID, usersIDInt)
@@ -200,20 +199,20 @@ func SaveToDatabase(msg *model.Message) {
 	MessageQueueKey := constant.RedisKey(constant.RedisChatMessageQueue, msg.ChatID)
 	err := redis.ZAdd(context.Background(), MessageQueueKey, redis.Z{Score: float64(msg.SeqID), Member: message})
 	if err != nil {
-		logs.Error(ginx.Context, "redis.ZAdd error:", zap.Error(err))
+		logs.Error(context.Background(), "redis.ZAdd error:", zap.Error(err))
 	}
 	count, err := redis.ZCard(context.Background(), MessageQueueKey)
 	if err != nil {
-		logs.Error(ginx.Context, "redis.ZCard error:", zap.Error(err))
+		logs.Error(context.Background(), "redis.ZCard error:", zap.Error(err))
 	}
 	if count > 200 {
 		_, _ = redis.ZTrim(context.Background(), MessageQueueKey, int64(100))
 	}
 	_ = redis.Expire(context.Background(), MessageQueueKey, 3*timex.Day)
 	//写入mysql
-	logs.Debug(ginx.Context, "Create:", zap.String("msg", message))
-	err = mysql.Create(ginx.Context, mysql.GetUserDB(), msg)
+	logs.Debug(context.Background(), "Create:", zap.String("msg", message))
+	err = mysql.Create(context.Background(), mysql.GetUserDB(), msg)
 	if err != nil {
-		logs.Error(ginx.Context, "mysql.Create Message error:", zap.Error(err))
+		logs.Error(context.Background(), "mysql.Create Message error:", zap.Error(err))
 	}
 }

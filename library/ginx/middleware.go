@@ -19,10 +19,6 @@ import (
 	"template-go/utils/x/timex"
 )
 
-var (
-	Context = &gin.Context{}
-)
-
 func GetUserID(c *gin.Context) int {
 	return c.GetInt(constant.UserID)
 }

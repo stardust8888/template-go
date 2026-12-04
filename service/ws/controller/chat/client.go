@@ -7,7 +7,6 @@ import (
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 
-	"template-go/library/ginx"
 	"template-go/logs"
 	"template-go/model"
 	"template-go/utils/constant"
@@ -48,7 +47,7 @@ func (c *Client) Read() error {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseNormalClosure, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				return err
 			}
-			logs.Error(ginx.Context, "ConnRead error:", zap.Error(err))
+			logs.Error(context.Background(), "ConnRead error:", zap.Error(err))
 			continue
 		}
 
@@ -56,14 +55,14 @@ func (c *Client) Read() error {
 			_ = c.conn.SetReadDeadline(time.Now().Add(PongTimeout))
 			continue
 		}
-		logs.Debug(ginx.Context, "Read:", zap.String("msg", string(msg)))
+		logs.Debug(context.Background(), "Read:", zap.String("msg", string(msg)))
 
 		message := &model.Message{}
 		err = message.Unmarshal(msg)
 		if err != nil {
 			m := model.NewTipMessage(constant.CodeMessageContentError)
 			_ = c.conn.WriteMessage(websocket.TextMessage, m.Marshal())
-			logs.Error(ginx.Context, "ConnRead Unmarshal error:", zap.Error(err), zap.String("msg", string(msg)))
+			logs.Error(context.Background(), "ConnRead Unmarshal error:", zap.Error(err), zap.String("msg", string(msg)))
 			continue
 		}
 
@@ -79,7 +78,7 @@ func (c *Client) Read() error {
 			if err != nil {
 				m := model.NewTipMessage(constant.CodeMessageSendError)
 				_ = c.conn.WriteMessage(websocket.TextMessage, m.Marshal())
-				logs.Error(ginx.Context, "ConnRead SetSeqID error:", zap.Error(err))
+				logs.Error(context.Background(), "ConnRead SetSeqID error:", zap.Error(err))
 				continue
 			}
 		}
@@ -99,7 +98,7 @@ func (c *Client) Write() error {
 		case msg := <-c.send:
 			err := c.conn.WriteMessage(websocket.TextMessage, msg)
 			if err != nil {
-				logs.Error(ginx.Context, "ConnWrite error:", zap.Error(err))
+				logs.Error(context.Background(), "ConnWrite error:", zap.Error(err))
 				c.cleanup()
 				return err
 			}

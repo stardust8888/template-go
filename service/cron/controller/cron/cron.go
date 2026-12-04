@@ -1,6 +1,7 @@
 package cron
 
 import (
+	"context"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -26,15 +27,15 @@ func (cc *Cron) AddTask(spec string, task func()) {
 
 func (cc *Cron) AddTaskWithLocker(taskName, spec string, task func()) {
 	fn := func() {
-		locker, err := cc.locker.Obtain(ginx.Context, taskName, 60*time.Second)
+		locker, err := cc.locker.Obtain(context.Background(), taskName, 60*time.Second)
 		if err != nil {
-			logs.Error(ginx.Context, "获取锁失败", zap.Error(err))
+			logs.Error(context.Background(), "获取锁失败", zap.Error(err))
 			return
 		}
 
 		killWatchDog := make(chan struct{}, 1)
 		defer func() {
-			_ = locker.Release(ginx.Context)
+			_ = locker.Release(context.Background())
 			killWatchDog <- struct{}{}
 		}()
 
@@ -46,12 +47,12 @@ func (cc *Cron) AddTaskWithLocker(taskName, spec string, task func()) {
 			for {
 				select {
 				case <-ticker.C:
-					err = locker.Refresh(ginx.Context, 60)
+					err = locker.Refresh(context.Background(), 60)
 					if err != nil {
-						logs.Error(ginx.Context, "刷新锁失败", zap.Error(err))
+						logs.Error(context.Background(), "刷新锁失败", zap.Error(err))
 					}
 				case <-killWatchDog:
-					logs.Info(ginx.Context, "任务结束...")
+					logs.Info(context.Background(), "任务结束...")
 					return
 				}
 			}
@@ -74,7 +75,7 @@ func (cc *Cron) Stop() {
 func InitCron() error {
 	location, err := timex.GetBeijingLocation()
 	if err != nil {
-		logs.Error(ginx.Context, "获取北京时间时区失败", zap.Error(err))
+		logs.Error(context.Background(), "获取北京时间时区失败", zap.Error(err))
 		return err
 	}
 
