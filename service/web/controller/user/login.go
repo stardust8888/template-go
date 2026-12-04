@@ -1,6 +1,8 @@
 package user
 
 import (
+	"time"
+
 	"github.com/gin-gonic/gin"
 
 	"template-go/db/mysql"
@@ -81,7 +83,7 @@ type FastLoginReq struct {
 
 type LoginResp struct {
 	Token     string      `json:"token"`
-	ExpiresAt timex.Time  `json:"expiresAt"`
+	ExpiresAt *time.Time  `json:"expiresAt"`
 	User      *model.User `json:"user"`
 }
 
@@ -162,7 +164,7 @@ func FastLogin(c *gin.Context) {
 
 	resp = &LoginResp{
 		Token:     token,
-		ExpiresAt: expireAt,
+		ExpiresAt: &expireAt,
 		User:      &user,
 	}
 

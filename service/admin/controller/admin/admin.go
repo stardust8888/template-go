@@ -1,6 +1,8 @@
 package admin
 
 import (
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
@@ -22,7 +24,7 @@ type LoginReq struct {
 
 type LoginResp struct {
 	Token       string       `json:"token"`
-	ExpiresAt   timex.Time   `json:"expiresAt"`
+	ExpiresAt   *time.Time   `json:"expiresAt"`
 	Permissions []string     `json:"permissions"`
 	User        *model.Admin `json:"user"`
 }
@@ -60,7 +62,7 @@ func Login(c *gin.Context) {
 		ginx.ResponseServerError(c, err)
 		return
 	}
-	jt, err := jwt.New(string(key), timex.Day)
+	jt, err := jwt.New(key, timex.Day)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -94,9 +96,10 @@ func Login(c *gin.Context) {
 		logs.Error(c, "更新管理员登录日志失败", zap.Error(err))
 	}
 
+	expired := timex.GetBeijingTime().Add(timex.Day)
 	response := LoginResp{
 		Token:     token,
-		ExpiresAt: timex.GetBeijingTime().Add(timex.Day),
+		ExpiresAt: &expired,
 		User:      &admin,
 	}
 	ginx.ResponseSuccess(c, response)

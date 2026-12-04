@@ -63,8 +63,8 @@ func Source() string {
 	return initSource
 }
 
-// Get 返回主密钥本身。多数场景应使用 DeriveKey 而非直接用主密钥。
-func Get() ([]byte, error) {
+// GetMasterKey 返回主密钥本身。多数场景应使用 DeriveKey 而非直接用主密钥。
+func GetMasterKey() ([]byte, error) {
 	if err := Init(); err != nil {
 		return nil, err
 	}
@@ -76,10 +76,6 @@ func Get() ([]byte, error) {
 func DeriveKey(purpose string) ([]byte, error) {
 	if purpose == "" {
 		return nil, errors.New("security: purpose 不能为空")
-	}
-
-	if err := Init(); err != nil {
-		return nil, err
 	}
 
 	deriveMu.RLock()

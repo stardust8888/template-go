@@ -4,20 +4,23 @@ import (
 	"fmt"
 	"testing"
 
-	"template-go/conf"
+	"template-go/library/security"
 	"template-go/utils/constant"
 	"template-go/utils/x/timex"
 )
 
 func TestJWT(t *testing.T) {
-	err := conf.InitConfig()
+	err := security.Init()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
-
-	config := conf.GetConfiguration()
-	jt, err := New(config.Secret.JwtSecret, timex.Week)
+	key, err := security.DeriveKey(security.PurposeKMSAdminLogin)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	jt, err := New(key, timex.Week)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -48,4 +51,28 @@ func TestJWT(t *testing.T) {
 		fmt.Println(token3)
 	})
 
+}
+
+func TestJWT_ParseToken(t *testing.T) {
+	err := security.Init()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	key, err := security.DeriveKey(security.PurposeKMSAdminLogin)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	jt, err := New(key, timex.Week)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	claim, err := jt.ParseToken("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySUQiOjEsInd4T3BlbklEIjoiIiwiaXNBZG1pbiI6MCwiZXhwIjoxNzk2OTU0MjYxLCJuYmYiOjE3OTYzNDk0NjEsImlhdCI6MTc5NjM0OTQ2MX0.k2Fkzg_neaG7E7J_F5ZrAfZXCmh_Vykm2f3JYQybttU")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(claim)
 }

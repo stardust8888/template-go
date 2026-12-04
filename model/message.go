@@ -2,6 +2,7 @@ package model
 
 import (
 	"context"
+	"time"
 
 	"go.uber.org/zap"
 
@@ -37,7 +38,7 @@ type Message struct {
 	MessageType int        `gorm:"column:message_type;type:tinyint;comment:消息类型 1:2人会话 2:群会话 3:站内信 4:提示;default:0;not null" json:"messageType"`
 	ContentType int        `gorm:"column:content_type;type:tinyint;comment:内容类型 1:文本 2:图片 3:视频 4:文件 5:回执 6:读取消息;default:0;not null" json:"contentType"`
 	Content     string     `gorm:"column:content;size:1024;comment:内容;not null" json:"content"`
-	SendTime    timex.Time `gorm:"column:send_time;type:timestamp;comment:发送时间" json:"sendTime"`
+	SendTime    *time.Time `gorm:"column:send_time;type:timestamp;comment:发送时间" json:"sendTime"`
 	Status      int        `gorm:"column:status;type:tinyint;comment:状态 0:正常 1:删除 2:撤回 3:修改;default:0;not null" json:"status"`
 }
 

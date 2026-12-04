@@ -11,19 +11,18 @@ import (
 
 // 常用时间格式
 const (
-	ZeroTime          = "0001-01-01 00:00:00"
-	ZeroDateTime      = "0001-01-01"
-	DateMonthFormat   = "2006-01"
-	DateFormat        = "2006-01-02"
-	DateFormatCompact = "20060102"
-	TimeFormat        = "2006-01-02 15:04:05"
-	TimeMilliFormat   = "2006-01-02 15:04:05.000"
-	TimeFormatCompact = "20060102150405"
-	DateMonthFormatCN = "2006年01月"
-	TimeFormatCNShort = "2006年01月02日"
-	TimeFormatSlash   = "2006/01/02 15:04:05"
-	TimeFormatZone    = "2006-01-02T15:04:05Z07:00"
-	TimeLocation      = "Asia/Shanghai"
+	ZeroTime             = "0001-01-01 00:00:00"
+	ZeroDateTime         = "0001-01-01"
+	DateMonthFormat      = "2006-01"
+	DateFormat           = "2006-01-02"
+	DateFormatCompact    = "20060102"
+	TimeFormat           = "2006-01-02 15:04:05"
+	TimeMilliFormat      = "2006-01-02 15:04:05.000"
+	TimeFormatCompact    = "20060102150405"
+	DateMonthFormatCN    = "2006年01月"
+	DateMonthDayFormatCN = "2006年01月02日"
+	TimeFormatZone       = "2006-01-02T15:04:05Z07:00"
+	TimeLocation         = "Asia/Shanghai"
 )
 
 // 常用时间单位（以纳秒为单位）
@@ -115,26 +114,32 @@ func (t Time) Add(d time.Duration) Time {
 	return Time(time.Time(t).Add(d))
 }
 
+func ToTime(t time.Time) Time {
+	return Time(t)
+}
+
 func GetBeijingLocation() (*time.Location, error) {
 	return time.LoadLocation(TimeLocation)
 }
 
 // GetBeijingTime 获取当前北京时间
-func GetBeijingTime() Time {
+func GetBeijingTime() *time.Time {
 	beijingLoc, err := time.LoadLocation(TimeLocation)
 	if err != nil {
 		// 如果加载时区失败，则使用UTC时间加8小时作为替代
-		return Time(time.Now().UTC().Add(8 * time.Hour))
+		t := time.Now().UTC().Add(8 * time.Hour)
+		return &t
 	}
-	return Time(time.Now().In(beijingLoc))
+	t := time.Now().In(beijingLoc)
+	return &t
 }
 
 func GetBjTimeFormat() string {
-	return time.Time(GetBeijingTime()).Format(TimeFormat)
+	return GetBeijingTime().Format(TimeFormat)
 }
 
 // ParseBeijingTime 将时间字符串解析为北京时间
-func ParseBeijingTime(value string, format string) (Time, error) {
+func ParseBeijingTime(value string, format string) (*time.Time, error) {
 	var (
 		t          time.Time
 		beijingLoc *time.Location
@@ -145,19 +150,16 @@ func ParseBeijingTime(value string, format string) (Time, error) {
 		// 如果加载时区失败，则使用UTC时间加8小时作为替代
 		t, err = time.Parse(format, value)
 		if err != nil {
-			return Time{}, err
+			return nil, err
 		}
-		return Time(t.UTC().Add(8 * time.Hour)), nil
+		tt := t.UTC().Add(8 * time.Hour)
+		return &tt, nil
 	}
 
 	t, err = time.ParseInLocation(format, value, beijingLoc)
 	if err != nil {
-		return Time{}, err
+		return nil, err
 	}
 
-	return Time(t), nil
-}
-
-func ToTime(t time.Time) Time {
-	return Time(t)
+	return &t, nil
 }

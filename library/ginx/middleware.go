@@ -2,6 +2,7 @@ package ginx
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 
 	"template-go/db/redis"
 	"template-go/library/jwt"
+	"template-go/library/security"
 	"template-go/library/snowflake"
 	"template-go/logs"
 	"template-go/model"
@@ -151,7 +153,12 @@ func AdminAuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		jt, err := jwt.New("", timex.Month)
+		key, err := security.DeriveKey(security.PurposeKMSAdminLogin)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		jt, err := jwt.New(key, timex.Month)
 		if err != nil {
 			ResponseError(c, constant.CodeUnauthorized)
 			c.Abort()

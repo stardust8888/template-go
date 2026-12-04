@@ -1,6 +1,6 @@
 package model
 
-import "template-go/utils/x/timex"
+import "time"
 
 type User struct {
 	GormModel
@@ -26,8 +26,8 @@ func (*User) TableName() string {
 type UserDeleteApply struct {
 	GormModel
 	UserID    int        `gorm:"column:user_id;index;comment:用户ID;default:0;not null" json:"userID"`
-	ApplyAt   timex.Time `gorm:"column:apply_at;type:timestamp;comment:申请时间;not null" json:"applyAt"`
-	ProcessAt timex.Time `gorm:"column:process_at;type:timestamp;comment:处理时间(到期删除或取消时间)" json:"processAt"`
+	ApplyAt   *time.Time `gorm:"column:apply_at;type:timestamp;comment:申请时间;not null" json:"applyAt"`
+	ProcessAt *time.Time `gorm:"column:process_at;type:timestamp;comment:处理时间(到期删除或取消时间)" json:"processAt"`
 	Status    int        `gorm:"column:status;type:tinyint;comment:状态 0:待处理 1:已处理 2:已取消;default:0;not null" json:"status"`
 }
 

@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"time"
 
 	"go.uber.org/zap"
 
@@ -193,7 +194,7 @@ type PrepayRequest struct {
 	MchID         string     `json:"mchid"`        //必填
 	Description   string     `json:"description"`  //必填
 	OutTradeNo    string     `json:"out_trade_no"` //必填
-	TimeExpire    timex.Time `json:"time_expire"`  //必填
+	TimeExpire    *time.Time `json:"time_expire"`  //必填
 	Attach        string     `json:"attach"`
 	NotifyURL     string     `json:"notify_url"` //必填
 	GoodsTag      string     `json:"goods_tag"`
@@ -259,7 +260,8 @@ func (wx *Client) PrePay(ctx context.Context, req *PrepayRequest) (*PrepayRespon
 	req.AppID = wx.Config.AppID
 	req.MchID = wx.Config.MchID
 	req.OutTradeNo = fmt.Sprintf("wx%v", snowflake.Generate())
-	req.TimeExpire = timex.GetBeijingTime().Add(15 * timex.Minute)
+	expired := timex.GetBeijingTime().Add(15 * timex.Minute)
+	req.TimeExpire = &expired
 	req.NotifyURL = conf.GetConfiguration().Wx.PayEndpointCallback + "/web/v1/pay/wx/callback"
 	header := map[string]string{
 		constant.HeaderAccept:        constant.ContentTypeJSON,

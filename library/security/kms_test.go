@@ -10,8 +10,8 @@ func TestInit(t *testing.T) {
 	fmt.Println(Init())
 }
 
-func TestGet(t *testing.T) {
-	fmt.Println(Get())
+func TestGetMasterKey(t *testing.T) {
+	fmt.Println(GetMasterKey())
 }
 
 func TestGetEnv(t *testing.T) {

@@ -6,7 +6,6 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"template-go/conf"
 	"template-go/utils/constant"
 )
 
@@ -32,13 +31,13 @@ var (
 )
 
 // New 创建JWT实例
-func New(secret string, expireTime time.Duration) (*JWT, error) {
-	if secret == "" {
+func New(secretKey []byte, expireTime time.Duration) (*JWT, error) {
+	if len(secretKey) == 0 {
 		return nil, ErrEmptySecret
 	}
 
 	return &JWT{
-		Secret:     []byte(secret),
+		Secret:     secretKey,
 		ExpireTime: expireTime,
 	}, nil
 }
@@ -57,7 +56,6 @@ func (j *JWT) GenerateToken(user constant.SimpleUser) (string, error) {
 			ExpiresAt: jwt.NewNumericDate(expireAt),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			NotBefore: jwt.NewNumericDate(time.Now()),
-			Issuer:    conf.GetConfiguration().App.Name,
 		},
 	}
 

@@ -48,7 +48,7 @@ func ApplyDelete(c *gin.Context) {
 	}
 
 	ginx.ResponseSuccess(c, ApplyDeleteResp{
-		ExpectAt: now.Add(repo.DeleteApplyDelay).Format(),
+		ExpectAt: now.Add(repo.DeleteApplyDelay).Format(timex.TimeFormat),
 	})
 }
 
@@ -79,8 +79,8 @@ func GetDeleteApply(c *gin.Context) {
 
 	ginx.ResponseSuccess(c, DeleteApplyStatusResp{
 		Applied:  true,
-		ApplyAt:  apply.ApplyAt.Format(),
-		ExpectAt: apply.ApplyAt.Add(repo.DeleteApplyDelay).Format(),
+		ApplyAt:  apply.ApplyAt.Format(timex.TimeFormat),
+		ExpectAt: apply.ApplyAt.Add(repo.DeleteApplyDelay).Format(timex.TimeFormat),
 	})
 }
 
