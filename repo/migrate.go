@@ -2,14 +2,14 @@ package repo
 
 import (
 	"context"
-	"template-go/conf"
-	"template-go/db/mysql"
-	"template-go/logs"
-	"template-go/model"
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
+	"template-go/conf"
+	"template-go/db/mysql"
+	"template-go/logs"
+	"template-go/model"
 	"template-go/utils"
 )
 

@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
+	"gorm.io/gorm"
+
 	"template-go/db/mysql"
 	"template-go/utils/x/slicex"
-
-	"gorm.io/gorm"
 )
 
 type User struct {

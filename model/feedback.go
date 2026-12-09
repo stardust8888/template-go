@@ -3,9 +3,10 @@ package model
 import (
 	"context"
 	"errors"
-	"template-go/db/mysql"
 
 	"gorm.io/gorm"
+
+	"template-go/db/mysql"
 )
 
 type UserFeedback struct {

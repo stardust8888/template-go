@@ -2,8 +2,9 @@ package model
 
 import (
 	"context"
-	"template-go/db/mysql"
 	"time"
+
+	"template-go/db/mysql"
 )
 
 type AdminLoginLog struct {
