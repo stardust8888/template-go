@@ -27,19 +27,19 @@ func TestJWT(t *testing.T) {
 	}
 
 	t.Run("print token", func(t *testing.T) {
-		simple1 := constant.SimpleUser{ID: 1}
+		simple1 := constant.SimpleAdmin{ID: 1}
 		token1, err := jt.GenerateToken(simple1)
 		if err != nil {
 			fmt.Println(err)
 			return
 		}
-		simple2 := constant.SimpleUser{ID: 2}
+		simple2 := constant.SimpleAdmin{ID: 2}
 		token2, err := jt.GenerateToken(simple2)
 		if err != nil {
 			fmt.Println(err)
 			return
 		}
-		simple3 := constant.SimpleUser{ID: 3}
+		simple3 := constant.SimpleAdmin{ID: 3}
 		token3, err := jt.GenerateToken(simple3)
 		if err != nil {
 			fmt.Println(err)

@@ -12,7 +12,6 @@ import (
 	"template-go/model"
 	"template-go/utils/constant"
 	"template-go/utils/x/slicex"
-	"template-go/utils/x/timex"
 )
 
 const (
@@ -84,7 +83,7 @@ func (c *Client) Read() error {
 			}
 		}
 
-		message.SendTime = timex.GetBeijingTime()
+		message.SendTime = time.Now().Unix()
 
 		WriteTimeout(mediator.broadcast, message.Marshal(), WriteChannelTime)
 	}

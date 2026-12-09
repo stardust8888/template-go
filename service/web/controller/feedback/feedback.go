@@ -5,7 +5,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"template-go/db/mysql"
 	"template-go/db/redis"
 	"template-go/library/ginx"
 	"template-go/model"
@@ -52,11 +51,11 @@ func Create(c *gin.Context) {
 		return
 	}
 
-	feedback := model.UserFeedback{
+	feedback := &model.UserFeedback{
 		UserID:  userID,
 		Content: req.Content,
 	}
-	err = mysql.Create(ctx, mysql.GetUserDB(), &feedback)
+	err = feedback.Create(ctx)
 	if err != nil {
 		// 创建失败回滚计数
 		_, _ = redis.Decr(ctx, key)
@@ -81,17 +80,15 @@ func GetList(c *gin.Context) {
 	}
 	req.BindDefault()
 
-	feedbacks := make([]*model.UserFeedback, 0)
+	feedback := &model.UserFeedback{}
 	where := map[string]any{
-		"user_id":   userID,
-		mysql.Order: "id desc",
+		"user_id": userID,
 	}
-	mysql.SetPage(where, req.Page, req.PageSize)
-	total, err := mysql.PageQuery(ctx, mysql.GetUserDB(), &feedbacks, where)
+	feedbacks, total, err := feedback.GetByPage(ctx, where, req.Page, req.Size, "id desc")
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
 	}
 
-	ginx.ResponsePageSuccess(c, feedbacks, req.Page, req.PageSize, total)
+	ginx.ResponsePageSuccess(c, feedbacks, req.Page, req.Size, total)
 }

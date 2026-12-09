@@ -1,32 +1,27 @@
 package common
 
 const (
-	DefaultPage     = 1
-	DefaultOffset   = 0
-	DefaultPageSize = 20
-	ExportPageSize  = 10000
+	DefaultPage    = 1
+	DefaultSize    = 20
+	ExportPageSize = 10000
 )
 
 type PageReq struct {
-	Page       int  `form:"page" json:"page"`
-	PageOffset int  `form:"pageOffset" json:"pageOffset"`
-	PageSize   int  `form:"pageSize" json:"pageSize"`
-	Export     bool `form:"export" json:"export"`
+	Page   int  `form:"page" json:"page"`
+	Size   int  `form:"size" json:"size"`
+	Export bool `form:"export" json:"export"`
 }
 
 func (obj *PageReq) BindDefault() {
 	if obj.Page <= 0 {
 		obj.Page = DefaultPage
 	}
-	if obj.PageOffset <= 0 {
-		obj.PageOffset = DefaultOffset
-	}
-	if obj.PageSize <= 0 {
-		obj.PageSize = DefaultPageSize
+	if obj.Size <= 0 {
+		obj.Size = DefaultSize
 	}
 	if obj.Export {
 		obj.Page = DefaultPage
-		obj.PageSize = ExportPageSize
+		obj.Size = ExportPageSize
 	}
 }
 

@@ -19,6 +19,7 @@ func RegisterRoutes(engine *gin.Engine) {
 	router.GET("/health", ginx.Check)
 	router.POST("/administrator/login", admin.Login)
 	router.Use(ginx.AdminAuthMiddleware())
+	registerSystemRouter(router)
 	registerAdminRouter(router)
 	registerUserRouter(router)
 	registerFeedbackRouter(router)

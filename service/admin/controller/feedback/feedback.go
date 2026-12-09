@@ -5,10 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"template-go/db/mysql"
 	"template-go/library/ginx"
 	"template-go/model"
-	"template-go/repo"
 	"template-go/utils/common"
 )
 
@@ -34,27 +32,23 @@ func GetList(c *gin.Context) {
 	}
 	req.BindDefault()
 
-	feedbacks := make([]*model.UserFeedback, 0)
-	where := map[string]any{
-		mysql.Order: "id desc",
-	}
+	where := map[string]any{}
 	if req.UserID != nil {
 		where["user_id"] = *req.UserID
 	}
 	if req.ReplyStatus != nil {
 		where["reply_status"] = *req.ReplyStatus
 	}
-	mysql.SetPage(where, req.Page, req.PageSize)
-
-	total, err := mysql.PageQuery(ctx, mysql.GetUserDB(), &feedbacks, where)
+	feedback := &model.UserFeedback{}
+	feedbacks, total, err := feedback.GetByPage(ctx, where, req.Page, req.Size, "id desc")
 	if err != nil {
-		ginx.ResponseServerError(c, err)
+		ginx.ResponseParamError(c)
 		return
 	}
 
 	resp := make([]*GetListResp, 0, len(feedbacks))
 	if len(feedbacks) == 0 {
-		ginx.ResponsePageSuccess(c, resp, req.Page, req.PageSize, total)
+		ginx.ResponsePageSuccess(c, resp, req.Page, req.Size, total)
 		return
 	}
 
@@ -63,7 +57,8 @@ func GetList(c *gin.Context) {
 	for _, f := range feedbacks {
 		usersID = append(usersID, f.UserID)
 	}
-	usersMap, err := repo.GetUsersByID(ctx, usersID)
+	user := &model.User{}
+	usersMap, err := user.GetUsersMapByID(ctx, usersID)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -71,13 +66,13 @@ func GetList(c *gin.Context) {
 
 	for _, f := range feedbacks {
 		item := &GetListResp{UserFeedback: f}
-		if user, ok := usersMap[f.UserID]; ok && user != nil {
-			item.User = user
+		if temp, ok := usersMap[f.UserID]; ok && temp != nil {
+			item.User = temp
 		}
 		resp = append(resp, item)
 	}
 
-	ginx.ResponsePageSuccess(c, resp, req.Page, req.PageSize, total)
+	ginx.ResponsePageSuccess(c, resp, req.Page, req.Size, total)
 }
 
 // ReplyReq 回复反馈请求
@@ -95,8 +90,8 @@ func Reply(c *gin.Context) {
 		return
 	}
 
-	feedback := model.UserFeedback{}
-	exist, err := mysql.Exist(ctx, mysql.GetUserDB(), &feedback, map[string]any{"id": req.FeedbackID})
+	feedback := &model.UserFeedback{}
+	exist, err := feedback.ExistByID(ctx, req.FeedbackID)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -107,7 +102,7 @@ func Reply(c *gin.Context) {
 	}
 
 	now := time.Now()
-	_, err = mysql.UpdateByID(ctx, mysql.GetUserDB(), &model.UserFeedback{}, req.FeedbackID, map[string]any{
+	_, err = feedback.UpdateByID(ctx, req.FeedbackID, map[string]any{
 		"reply":        req.Reply,
 		"reply_at":     now,
 		"reply_status": 1,

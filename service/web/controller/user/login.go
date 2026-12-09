@@ -5,7 +5,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"template-go/db/mysql"
 	"template-go/db/redis"
 	"template-go/library/ginx"
 	"template-go/library/httpclient/wxapi"
@@ -37,9 +36,8 @@ func GetUserPhone(c *gin.Context) {
 		return
 	}
 
-	user := model.User{}
-	condition := map[string]any{"wx_open_id": req.OpenID}
-	exist, err := mysql.Exist(ctx, mysql.GetUserDB(), &user, condition)
+	user := &model.User{}
+	exist, err := user.ExistByWxOpenID(ctx, req.OpenID)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -61,7 +59,7 @@ func GetUserPhone(c *gin.Context) {
 		return
 	}
 
-	_, err = mysql.UpdateByID(ctx, mysql.GetUserDB(), &user, user.ID, map[string]any{
+	_, err = user.UpdateByID(ctx, user.ID, map[string]any{
 		"phone":        "",
 		"phone_suffix": phone[len(phone)-4:],
 	})
@@ -83,7 +81,7 @@ type FastLoginReq struct {
 
 type LoginResp struct {
 	Token     string      `json:"token"`
-	ExpiresAt *time.Time  `json:"expiresAt"`
+	ExpiresAt int64       `json:"expiresAt"`
 	User      *model.User `json:"user"`
 }
 
@@ -102,8 +100,8 @@ func FastLogin(c *gin.Context) {
 		return
 	}
 
-	user := model.User{}
-	exist, err := mysql.Exist(ctx, mysql.GetUserDB(), &user, map[string]any{"wx_open_id": wxResp.OpenID})
+	user := &model.User{}
+	exist, err := user.ExistByWxOpenID(ctx, wxResp.OpenID)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -111,24 +109,24 @@ func FastLogin(c *gin.Context) {
 
 	resp := &LoginResp{}
 	if !exist {
-		user = model.User{
+		user = &model.User{
 			Username:   constant.PrefixUsername + utils.RandNumberString(6),
 			Avatar:     "avatar_0" + utils.RandNumberString(1) + ".png",
 			WxOpenID:   wxResp.OpenID,
 			WxUnionID:  wxResp.UnionID,
 			SessionKey: wxResp.SessionKey,
 		}
-		err = mysql.Create(ctx, mysql.GetUserDB(), &user)
+		err = user.Create(ctx)
 		if err != nil {
 			ginx.ResponseServerError(c, err)
 			return
 		}
-		resp.User = &user
+		resp.User = user
 		ginx.ResponseData(c, constant.CodeUserNotExistGoRegister, resp)
 		return
 	}
 	if user.Phone == "" {
-		resp.User = &user
+		resp.User = user
 		ginx.ResponseData(c, constant.CodeUserNotExistGoRegister, resp)
 		return
 	}
@@ -150,7 +148,6 @@ func FastLogin(c *gin.Context) {
 		return
 	}
 
-	expireAt := timex.GetBeijingTime().Add(timex.Month)
 	userInfo, err := jsoniter.MarshalToString(user)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
@@ -164,8 +161,8 @@ func FastLogin(c *gin.Context) {
 
 	resp = &LoginResp{
 		Token:     token,
-		ExpiresAt: &expireAt,
-		User:      &user,
+		ExpiresAt: time.Now().Add(timex.Month).Unix(),
+		User:      user,
 	}
 
 	ginx.ResponseSuccess(c, resp)

@@ -28,9 +28,7 @@ func main() {
 		err error
 	)
 
-	if err = conf.InitConfig(); err != nil {
-		panic("初始化配置文件失败:" + err.Error())
-	}
+	conf.Init()
 
 	logs.InitLogger("file.log")
 	defer logs.Sync()
@@ -41,7 +39,7 @@ func main() {
 		panic("MinIO初始化失败:" + err.Error())
 	}
 
-	snowflake.InitSnowflake(4)
+	snowflake.Init(4)
 
 	// 内容安全检测依赖微信 access_token，需在 file 服务初始化 wxapi 客户端
 	wxapi.InitClient()

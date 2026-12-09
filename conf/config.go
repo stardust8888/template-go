@@ -16,7 +16,7 @@ var (
 	config *Configuration
 )
 
-func InitConfig() error {
+func Init() {
 	var (
 		vip     = viper.New()
 		setting = map[string]any{}
@@ -33,41 +33,36 @@ func InitConfig() error {
 	vip.AddConfigPath("../../../.././conf")
 
 	// 读取配置文件
-	if err = vip.ReadInConfig(); err != nil {
+	err = vip.ReadInConfig()
+	if err != nil {
 		panic(fmt.Sprintf("配置文件未找到:%v", err))
-		return err
 	}
 
 	setting = vip.AllSettings()
 	err = mapstructure.Decode(setting, &config)
 	if err != nil {
 		panic(fmt.Sprintf("解析配置文件失败:%v", err))
-		return err
 	}
 
 	kms.InitClient()
 	config.Mysql.Password, err = kms.GetClient().Decrypt(context.Background(), config.Mysql.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析mysql密码文件失败:%v", err))
-		return err
 	}
 	config.MysqlAdmin.Password, err = kms.GetClient().Decrypt(context.Background(), config.MysqlAdmin.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析mysql-admin密码文件失败:%v", err))
-		return err
 	}
 	config.Redis.Password, err = kms.GetClient().Decrypt(context.Background(), config.Redis.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析redis密码文件失败:%v", err))
-		return err
 	}
 	config.MinIO.Password, err = kms.GetClient().Decrypt(context.Background(), config.MinIO.Password, security.PurposeKMSConfig)
 	if err != nil {
 		panic(fmt.Sprintf("解析minio密码文件失败:%v", err))
-		return err
 	}
 
-	return nil
+	return
 }
 
 func InitKmsConfig() error {

@@ -3,7 +3,6 @@ package user
 import (
 	"github.com/gin-gonic/gin"
 
-	"template-go/db/mysql"
 	"template-go/library/ginx"
 	"template-go/model"
 	"template-go/utils/common"
@@ -24,7 +23,7 @@ type GetListResp struct {
 	Wx          string      `json:"wx"`
 }
 
-// GetList 用户列表，直接查 user 表
+// GetList 获取用户列表（多条件筛选 + 分页）
 func GetList(c *gin.Context) {
 	ctx := c.Request.Context()
 	req := GetListReq{}
@@ -34,12 +33,9 @@ func GetList(c *gin.Context) {
 	}
 	req.BindDefault()
 
-	users := make([]*model.User, 0)
-	where := map[string]any{
-		mysql.Order: "id desc",
-	}
+	where := map[string]any{}
 	if req.Username != "" {
-		where["username LIKE ?"] = mysql.LikeQuery(mysql.Like, req.Username)
+		where["username LIKE ?"] = "%" + req.Username + "%"
 	}
 	if req.PhoneSuffix != "" {
 		where["phone_suffix"] = req.PhoneSuffix
@@ -47,23 +43,23 @@ func GetList(c *gin.Context) {
 	if req.Status != nil {
 		where["status"] = *req.Status
 	}
-	mysql.SetPage(where, req.Page, req.PageSize)
 
-	total, err := mysql.PageQuery(ctx, mysql.GetUserDB(), &users, where)
+	user := &model.User{}
+	users, total, err := user.GetByPage(ctx, where, req.Page, req.Size, "id desc")
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
 	}
 
 	resp := make([]GetListResp, 0, len(users))
-	for _, user := range users {
+	for _, item := range users {
 		resp = append(resp, GetListResp{
-			User:        user,
-			Phone:       user.Phone,
-			PhoneSuffix: user.PhoneSuffix,
-			Wx:          user.Wx,
+			User:        item,
+			Phone:       item.Phone,
+			PhoneSuffix: item.PhoneSuffix,
+			Wx:          item.Wx,
 		})
 	}
 
-	ginx.ResponsePageSuccess(c, resp, req.Page, req.PageSize, total)
+	ginx.ResponsePageSuccess(c, resp, req.Page, req.Size, total)
 }

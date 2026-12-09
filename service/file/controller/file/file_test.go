@@ -9,13 +9,9 @@ import (
 )
 
 func TestFile(t *testing.T) {
-	err := conf.InitConfig()
-	if err != nil {
-		t.Error(err)
-		return
-	}
+	conf.Init()
 
-	err = minio.Init()
+	err := minio.Init()
 	if err != nil {
 		t.Error(err)
 		return

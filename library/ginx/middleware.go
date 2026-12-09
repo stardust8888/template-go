@@ -139,8 +139,8 @@ func AuthMiddleware() gin.HandlerFunc {
 	}
 }
 
-// AdminAuthMiddleware 管理员认证中间件，校验 token 有效且 claims.IsAdmin 必须为 true
-// 用于 admin 后台路由，隔离 C 端用户 token（C 端 token 的 IsAdmin 为 false 会被拒绝）
+// AdminAuthMiddleware 管理员认证中间件，校验 token 有效且 claims.IsSuper 必须为 true
+// 用于 admin 后台路由，隔离 C 端用户 token（C 端 token 的 IsSuper 为 false 会被拒绝）
 func AdminAuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token := c.GetHeader(constant.HeaderAuthorization)
@@ -171,13 +171,13 @@ func AdminAuthMiddleware() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-		if claims.UserID == 0 || claims.IsAdmin == 0 {
+		if claims.AdminID == 0 || claims.IsSuper == 0 {
 			ResponseError(c, constant.CodePermissionDenied)
 			c.Abort()
 			return
 		}
 
-		SetAdminID(c, claims.UserID)
+		SetAdminID(c, claims.AdminID)
 		SetWxOpenID(c, claims.WxOpenID)
 
 		c.Next()

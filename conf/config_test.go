@@ -8,10 +8,6 @@ import (
 )
 
 func TestInitConfig(t *testing.T) {
-	err := InitConfig()
-	if err != nil {
-		t.Error(err)
-		return
-	}
+	Init()
 	fmt.Println(utils.ToJson(config))
 }

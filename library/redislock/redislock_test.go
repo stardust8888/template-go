@@ -11,15 +11,8 @@ import (
 )
 
 func TestRedisLock(t *testing.T) {
-	err := conf.InitConfig()
-	if err != nil {
-		panic("初始化配置文件失败:" + err.Error())
-	}
-
-	err = redis.Init()
-	if err != nil {
-		panic("初始化Redis失败:" + err.Error())
-	}
+	conf.Init()
+	redis.Init()
 
 	redisLock := New(redis.GetRedisClient())
 	fmt.Println("开始获取锁...")

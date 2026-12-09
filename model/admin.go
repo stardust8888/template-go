@@ -1,5 +1,10 @@
 package model
 
+import (
+	"context"
+	"template-go/db/mysql"
+)
+
 // Admin 管理员表
 type Admin struct {
 	GormModel
@@ -17,6 +22,20 @@ type Admin struct {
 // TableName 自定义表名
 func (*Admin) TableName() string {
 	return "admin"
+}
+
+func (md *Admin) Create(ctx context.Context) error {
+	return mysql.GetAdminDB().WithContext(ctx).Create(md).Error
+}
+
+func (md *Admin) GetByID(ctx context.Context, ID int) error {
+	err := mysql.GetAdminDB().WithContext(ctx).Where("id = ?", ID).Take(md).Error
+	return err
+}
+
+func (md *Admin) GetByUsername(ctx context.Context, username string) error {
+	err := mysql.GetAdminDB().WithContext(ctx).Where("username = ?", username).Take(md).Error
+	return err
 }
 
 // AdminRole 管理员角色关联表
@@ -63,9 +82,8 @@ type Menu struct {
 	Icon      string `gorm:"column:icon;size:32;comment:图标;default:'';not null" json:"icon"`
 	ParentID  int    `gorm:"column:parent_id;comment:父级ID;default:0;not null" json:"parentID"`
 	Router    string `gorm:"column:router;size:256;comment:菜单URL;default:'';not null" json:"router"`
-	Key       string `gorm:"column:key;size:256;comment:菜单key;default:'';not null" json:"key"`
 	Rule      string `gorm:"column:rule;size:256;comment:菜单权限;default:'';not null" json:"rule"`
-	Type      int    `gorm:"column:type;type:tinyint;comment:类型 1:目录 2:菜单 3:按钮;default:1;not null" json:"type"`
+	Kind      int    `gorm:"column:kind;type:tinyint;comment:类型 1:目录 2:菜单 3:按钮;default:0;not null" json:"kind"`
 	IsVisible int    `gorm:"column:is_visible;type:tinyint;comment:是否可见 0:否1:是;default:0;not null" json:"state"`
 	Sort      int    `gorm:"column:sort;comment:排序;default:0;not null" json:"order"`
 	Remark    string `gorm:"column:remark;size:256;comment:备注;default:'';not null" json:"remark"`

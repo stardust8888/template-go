@@ -6,7 +6,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	"template-go/db/mysql"
 	"template-go/library/ginx"
 	"template-go/library/jwt"
 	"template-go/library/security"
@@ -24,9 +23,9 @@ type LoginReq struct {
 
 type LoginResp struct {
 	Token       string       `json:"token"`
-	ExpiresAt   *time.Time   `json:"expiresAt"`
+	ExpiresAt   int64        `json:"expiresAt"`
 	Permissions []string     `json:"permissions"`
-	User        *model.Admin `json:"user"`
+	Admin       *model.Admin `json:"admin"`
 }
 
 // Login 管理员登录
@@ -39,8 +38,8 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	var admin model.Admin
-	err = mysql.FindOne(ctx, mysql.GetAdminDB(), &admin, map[string]any{"username": req.Username})
+	admin := &model.Admin{}
+	err = admin.GetByUsername(ctx, req.Username)
 	if err != nil {
 		ginx.ResponseServerError(c, err)
 		return
@@ -68,9 +67,9 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	simple := constant.SimpleUser{
+	simple := constant.SimpleAdmin{
 		ID:      admin.ID,
-		IsAdmin: admin.IsSuper,
+		IsSuper: admin.IsSuper == 1,
 	}
 	token, err := jt.GenerateToken(simple)
 	if err != nil {
@@ -78,79 +77,22 @@ func Login(c *gin.Context) {
 		return
 	}
 
-	err = mysql.Save(ctx, mysql.GetAdminDB(), &admin)
-	if err != nil {
-		logs.Error(c, "更新管理员登录信息失败", zap.Error(err))
-		//ginx.ResponseError(c, constant.CodeServerInternal)
-		//return
-	}
 	admin.Password = constant.MaskedString
 
-	loginLog := model.AdminLoginLog{
+	loginLog := &model.AdminLoginLog{
 		AdminID:   admin.ID,
 		LoginIP:   c.ClientIP(),
 		LoginTime: timex.GetBeijingTime(),
 	}
-	err = mysql.Create(ctx, mysql.GetAdminDB(), &loginLog)
+	err = loginLog.Create(ctx)
 	if err != nil {
 		logs.Error(c, "更新管理员登录日志失败", zap.Error(err))
 	}
 
-	expired := timex.GetBeijingTime().Add(timex.Day)
 	response := LoginResp{
 		Token:     token,
-		ExpiresAt: &expired,
-		User:      &admin,
+		ExpiresAt: time.Now().Add(timex.Day).Unix(),
+		Admin:     admin,
 	}
 	ginx.ResponseSuccess(c, response)
-}
-
-// Generate 随机生成 4 个 32 位密钥（JWT/INF/PWD/CFG），用 KMS 子密钥加密后写入 key_center。
-// 按 id 逐条写入，已存在的不覆盖，避免正在使用的密钥被替换导致旧数据无法解密。
-func Generate(c *gin.Context) {
-	ctx := c.Request.Context()
-	key, err := security.DeriveKey(security.PurposeKMSConfig)
-	if err != nil {
-		logs.Error(ctx, "加载密钥失败", zap.Error(err))
-		ginx.ResponseServerError(c, err)
-		return
-	}
-
-	if _, err = mysql.Count(ctx, mysql.GetUserDB(), &model.KeyCenter{}, map[string]any{}); err != nil {
-		ginx.ResponseServerError(c, err)
-		return
-	}
-
-	keyCenters := []*model.KeyCenter{
-		{GormModel: model.GormModel{ID: 1}, Desc: "JWT"},
-		{GormModel: model.GormModel{ID: 2}, Desc: "INF"},
-		{GormModel: model.GormModel{ID: 3}, Desc: "PWD"},
-		{GormModel: model.GormModel{ID: 4}, Desc: "CFG"},
-	}
-
-	// 按 id 逐条处理：已存在的跳过（不覆盖正在使用的密钥），不存在的生成后写入
-	for _, kc := range keyCenters {
-		exist, err := mysql.Exist(ctx, mysql.GetUserDB(), &model.KeyCenter{}, map[string]any{"id": kc.ID})
-		if err != nil {
-			ginx.ResponseServerError(c, err)
-			continue
-		}
-		if exist {
-			continue
-		}
-
-		secret, err := utils.AESGCMEncryptHex([]byte(utils.RandString(32)), key)
-		if err != nil {
-			ginx.ResponseServerError(c, err)
-			return
-		}
-		kc.Secret = secret
-
-		if err = mysql.Create(ctx, mysql.GetUserDB(), kc); err != nil {
-			ginx.ResponseServerError(c, err)
-			return
-		}
-	}
-
-	ginx.ResponseSuccess(c, nil)
 }

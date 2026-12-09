@@ -19,6 +19,7 @@ import (
 	"template-go/library/minio"
 	"template-go/library/snowflake"
 	"template-go/logs"
+	"template-go/repo"
 	"template-go/service/admin/router"
 	"template-go/utils"
 )
@@ -29,34 +30,25 @@ func main() {
 		err error
 	)
 
-	if err = conf.InitConfig(); err != nil {
-		panic("初始化配置文件失败:" + err.Error())
-	}
+	conf.Init()
 
 	logs.InitLogger("admin.log")
 	defer logs.Sync()
 	logs.Info(ctx, "logs init", zap.String("config", utils.ToJson(conf.GetConfiguration())))
 
-	if err = mysql.Init(conf.GetConfiguration().Mysql); err != nil {
-		logs.Panic(ctx, "Mysql初始化失败", zap.Error(err))
-		panic("Mysql初始化失败:" + err.Error())
-	}
-	if err = mysql.Init(conf.GetConfiguration().MysqlAdmin); err != nil {
-		logs.Panic(ctx, "Mysql初始化失败", zap.Error(err))
-		panic("MysqlAdmin初始化失败:" + err.Error())
-	}
+	mysql.Init(conf.GetConfiguration().Mysql)
+	mysql.Init(conf.GetConfiguration().MysqlAdmin)
+	redis.Init()
 
-	if err = redis.Init(); err != nil {
-		logs.Panic(ctx, "Redis初始化失败", zap.Error(err))
-		panic("Redis初始化失败:" + err.Error())
-	}
+	repo.MigrateTables()
+	repo.InitSystemConfigToRedis()
 
 	if err = minio.Init(); err != nil {
 		logs.Panic(ctx, "MinIO初始化失败", zap.Error(err))
 		panic("MinIO初始化失败:" + err.Error())
 	}
 
-	snowflake.InitSnowflake(2)
+	snowflake.Init(2)
 
 	engine := gin.New()
 	router.RegisterRoutes(engine)

@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"context"
+	"template-go/db/mysql"
+	"time"
+)
 
 type AdminLoginLog struct {
 	GormModel
@@ -12,6 +16,10 @@ type AdminLoginLog struct {
 
 func (*AdminLoginLog) TableName() string {
 	return "admin_login_log"
+}
+
+func (md *AdminLoginLog) Create(ctx context.Context) error {
+	return mysql.GetAdminDB().WithContext(ctx).Create(md).Error
 }
 
 type AdminOperationLog struct {

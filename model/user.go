@@ -1,6 +1,14 @@
 package model
 
-import "time"
+import (
+	"context"
+	"errors"
+
+	"template-go/db/mysql"
+	"template-go/utils/x/slicex"
+
+	"gorm.io/gorm"
+)
 
 type User struct {
 	GormModel
@@ -23,14 +31,71 @@ func (*User) TableName() string {
 	return "user"
 }
 
-type UserDeleteApply struct {
-	GormModel
-	UserID    int        `gorm:"column:user_id;index;comment:用户ID;default:0;not null" json:"userID"`
-	ApplyAt   *time.Time `gorm:"column:apply_at;type:timestamp;comment:申请时间;not null" json:"applyAt"`
-	ProcessAt *time.Time `gorm:"column:process_at;type:timestamp;comment:处理时间(到期删除或取消时间)" json:"processAt"`
-	Status    int        `gorm:"column:status;type:tinyint;comment:状态 0:待处理 1:已处理 2:已取消;default:0;not null" json:"status"`
+func (md *User) Create(ctx context.Context) error {
+	return mysql.GetUserDB().WithContext(ctx).Create(md).Error
 }
 
-func (*UserDeleteApply) TableName() string {
-	return "user_delete_apply"
+func (md *User) GetByID(ctx context.Context, ID int) error {
+	err := mysql.GetUserDB().WithContext(ctx).Where("id = ?", ID).Take(md).Error
+	return err
+}
+
+func (md *User) ExistByID(ctx context.Context, ID int) (bool, error) {
+	err := mysql.GetUserDB().WithContext(ctx).Where("id = ?", ID).Take(md).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (md *User) ExistByWxOpenID(ctx context.Context, wxOpenID string) (bool, error) {
+	err := mysql.GetUserDB().WithContext(ctx).Where("wx_open_id = ?", wxOpenID).Take(md).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (md *User) GetUsersMapByID(ctx context.Context, usersID []int) (map[int]*User, error) {
+	users := make([]*User, 0)
+	usersID = slicex.RemoveDuplicates(usersID)
+	err := mysql.GetUserDB().WithContext(ctx).Where("id IN (?)", usersID).Find(&users).Error
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int]*User, len(users))
+	for i := range users {
+		result[users[i].ID] = users[i]
+	}
+	return result, nil
+}
+
+func (md *User) UpdateByID(ctx context.Context, ID int, update map[string]any) (int, error) {
+	tx := mysql.GetUserDB().WithContext(ctx).Table(md.TableName()).Where("id = ?", ID).Updates(update)
+	return int(tx.RowsAffected), tx.Error
+}
+
+func (md *User) GetByPage(ctx context.Context, where map[string]any, page, size int, order string) ([]*User, int, error) {
+	list := make([]*User, 0)
+	tx := mysql.GetUserDB().WithContext(ctx).Table(md.TableName()).Where(where)
+	total := int64(0)
+	err := tx.Count(&total).Error
+	if err != nil {
+		return list, 0, err
+	}
+	if total == 0 {
+		return list, 0, nil
+	}
+
+	err = tx.Offset((page - 1) * size).Limit(size).Order(order).Find(&list).Error
+	if err != nil {
+		return nil, 0, err
+	}
+	return list, int(total), err
 }

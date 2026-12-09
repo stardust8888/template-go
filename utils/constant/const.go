@@ -12,14 +12,18 @@ const (
 type SimpleUser struct {
 	ID       int
 	WxOpenID string
-	IsAdmin  int
+}
+
+type SimpleAdmin struct {
+	ID      int
+	IsSuper bool
 }
 
 const (
 	SuperAdmin = "超级管理员"
 	UserAdmin  = "用户管理员"
 
-	PrefixUsername = "家长"
+	PrefixUsername = "用户"
 )
 
 const (

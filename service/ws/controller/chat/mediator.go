@@ -8,7 +8,6 @@ import (
 
 	"go.uber.org/zap"
 
-	"template-go/db/mysql"
 	"template-go/db/redis"
 	"template-go/library/snowflake"
 	"template-go/library/timewheel"
@@ -211,8 +210,8 @@ func SaveToDatabase(msg *model.Message) {
 	_ = redis.Expire(context.Background(), MessageQueueKey, 3*timex.Day)
 	//写入mysql
 	logs.Debug(context.Background(), "Create:", zap.String("msg", message))
-	err = mysql.Create(context.Background(), mysql.GetUserDB(), msg)
+	err = msg.Create(context.Background())
 	if err != nil {
-		logs.Error(context.Background(), "mysql.Create Message error:", zap.Error(err))
+		logs.Error(context.Background(), "Create Message error:", zap.Error(err))
 	}
 }

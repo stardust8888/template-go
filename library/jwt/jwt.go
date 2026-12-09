@@ -11,9 +11,8 @@ import (
 
 // Claims JWT声明结构体
 type Claims struct {
-	UserID   int    `json:"userID"`
-	WxOpenID string `json:"wxOpenID"`
-	IsAdmin  int    `json:"isAdmin"`
+	AdminID int  `json:"adminID"`
+	IsSuper bool `json:"isSuper"`
 	jwt.RegisteredClaims
 }
 
@@ -43,15 +42,14 @@ func New(secretKey []byte, expireTime time.Duration) (*JWT, error) {
 }
 
 // GenerateToken 生成JWT Token
-func (j *JWT) GenerateToken(user constant.SimpleUser) (string, error) {
+func (j *JWT) GenerateToken(user constant.SimpleAdmin) (string, error) {
 	// 设置过期时间
 	expireAt := time.Now().Add(j.ExpireTime)
 
 	// 创建声明
 	claims := Claims{
-		UserID:   user.ID,
-		WxOpenID: user.WxOpenID,
-		IsAdmin:  user.IsAdmin,
+		AdminID: user.ID,
+		IsSuper: user.IsSuper,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expireAt),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -109,10 +107,9 @@ func (j *JWT) RefreshToken(tokenString string) (string, error) {
 	}
 
 	// 生成新token
-	simple := constant.SimpleUser{
-		ID:       claims.UserID,
-		WxOpenID: claims.WxOpenID,
-		IsAdmin:  claims.IsAdmin,
+	simple := constant.SimpleAdmin{
+		ID:      claims.AdminID,
+		IsSuper: claims.IsSuper,
 	}
 	newToken, err := j.GenerateToken(simple)
 	if err != nil {
@@ -135,7 +132,7 @@ func (j *JWT) GetUserIDFromToken(tokenString string) (int, error) {
 		return 0, err
 	}
 
-	return claims.UserID, nil
+	return claims.AdminID, nil
 }
 
 // IsTokenExpired 检查token是否过期

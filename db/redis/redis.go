@@ -16,7 +16,7 @@ var (
 	ForeverTime = time.Duration(0)
 )
 
-func Init() error {
+func Init() {
 	config := conf.GetConfiguration().Redis
 	client = redis.NewUniversalClient(&redis.UniversalOptions{
 		Addrs:           config.Endpoints,
@@ -40,10 +40,10 @@ func Init() error {
 	defer cancel()
 
 	if err := client.Ping(ctx).Err(); err != nil {
-		return fmt.Errorf("redis连接失败: %v", err)
+		panic(fmt.Sprintf("redis连接失败: %v", err))
 	}
 
-	return nil
+	return
 }
 
 func GetRedisClient() redis.UniversalClient {

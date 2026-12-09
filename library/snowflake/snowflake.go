@@ -39,7 +39,7 @@ var (
 	ErrInvalidEpoch  = errors.New("invalid epoch")
 )
 
-func InitSnowflake(nodeID int64) {
+func Init(nodeID int64) {
 	if nodeID < 0 || nodeID > maxNodeID {
 		nodeID = 0
 	}
