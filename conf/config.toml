@@ -9,14 +9,14 @@ env = "staging" #production
 endpoint = "127.0.0.1:3306"
 username = "root"
 password = "6d7e9f4154722facc9ca50ac1678581657977cce0ed3fa05dbbaa360c27514c011d2acca5e"
-dbname = "template-server"
+dbname = "web-database"
 migrate = 0
 
 [mysql_admin]
 endpoint = "127.0.0.1:3306"
 username = "root"
 password = "6d7e9f4154722facc9ca50ac1678581657977cce0ed3fa05dbbaa360c27514c011d2acca5e"
-dbname = "template-admin"
+dbname = "admin-database"
 migrate = 0
 
 [redis]

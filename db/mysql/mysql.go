@@ -46,6 +46,13 @@ func Init(config conf.MysqlConfig) {
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetConnMaxIdleTime(10 * time.Minute)
 
+	switch config.DBName {
+	case "web-database":
+		userDB = open
+	case "admin-database":
+		adminDB = open
+	}
+
 	return
 }
 

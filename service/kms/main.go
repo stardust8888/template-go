@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"template-go/library/snowflake"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -37,6 +38,8 @@ func main() {
 
 	logs.InitLogger("crypto.log")
 	defer logs.Sync()
+
+	snowflake.Init(6)
 
 	engine := gin.New()
 	router.RegisterRoutes(engine)

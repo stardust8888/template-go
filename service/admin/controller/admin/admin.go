@@ -82,7 +82,7 @@ func Login(c *gin.Context) {
 	loginLog := &model.AdminLoginLog{
 		AdminID:   admin.ID,
 		LoginIP:   c.ClientIP(),
-		LoginTime: timex.GetBeijingTime(),
+		LoginTime: time.Now().Unix(),
 	}
 	err = loginLog.Create(ctx)
 	if err != nil {
