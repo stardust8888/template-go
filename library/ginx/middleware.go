@@ -45,6 +45,14 @@ func SetAdminID(c *gin.Context, adminID int) {
 	c.Set(constant.AdminID, adminID)
 }
 
+func GetSuperAdmin(c *gin.Context) bool {
+	return c.GetBool(constant.IsSuperAdmin)
+}
+
+func SetSuperAdmin(c *gin.Context, isSuper bool) {
+	c.Set(constant.IsSuperAdmin, isSuper)
+}
+
 func RequestIDMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		snowID := snowflake.GenerateString()
@@ -171,14 +179,14 @@ func AdminAuthMiddleware() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-		if claims.AdminID == 0 || claims.IsSuper == 0 {
+		if claims.AdminID == 0 || claims.IsSuper {
 			ResponseError(c, constant.CodePermissionDenied)
 			c.Abort()
 			return
 		}
 
 		SetAdminID(c, claims.AdminID)
-		SetWxOpenID(c, claims.WxOpenID)
+		SetSuperAdmin(c, claims.IsSuper)
 
 		c.Next()
 	}

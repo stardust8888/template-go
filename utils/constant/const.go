@@ -27,10 +27,11 @@ const (
 )
 
 const (
-	UserID    = "Salt"
-	WxOpenID  = "WxOpenID"
-	AdminID   = "AdminID"
-	HeartBeat = "HeartBeat"
+	UserID       = "Salt"
+	WxOpenID     = "WxOpenID"
+	AdminID      = "AdminID"
+	IsSuperAdmin = "IsSuperAdmin"
+	HeartBeat    = "HeartBeat"
 )
 
 const (
